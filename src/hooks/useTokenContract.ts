@@ -117,7 +117,32 @@ export function useTokenContract() {
       return false;
     }
   };
+  // 用户点击连接时调用
+  const connectWallet = async () => {
+    if (!window.ethereum) {
+      alert("请安装MetaMask!");
+      return;
+    }
 
+    try {
+      const provider = new ethers.BrowserProvider(window.ethereum);
+      const accounts = await provider.send("eth_requestAccounts", []);
+
+      const signer = await provider.getSigner();
+      const contract = new ethers.Contract(contractAddress, VSampleToken.abi, signer);
+
+      setProvider(provider);
+      setSigner(signer);
+      setContract(contract);
+      setAccount(accounts[0]);
+
+      // 初始化数据
+      updateBalances(contract, accounts[0]);
+      updateClaimStatus(contract, accounts[0]);
+    } catch (error) {
+      console.error("连接失败:", error);
+    }
+  };
   return {
     provider,
     signer,
@@ -131,5 +156,6 @@ export function useTokenContract() {
     withdrawTokens,
     updateClaimStatus: () => account && contract && updateClaimStatus(contract, account),
     updateBalances: () => account && contract && updateBalances(contract, account),
+    connectWallet
   };
 }

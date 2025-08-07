@@ -2,14 +2,18 @@
 import { useTokenContract } from '../hooks/useTokenContract';
 
 export function ConnectWallet() {
-  const { account } = useTokenContract();
-  
+  const { account,connectWallet  } = useTokenContract();
   return (
     <div className="wallet-info">
       {account ? (
-        <p>Connected: {`${account.substring(0, 6)}...${account.substring(account.length - 4)}`}</p>
+        <p>已连接: {`${account.slice(0, 6)}...${account.slice(-4)}`}</p>
       ) : (
-        <p>Please connect your wallet (e.g. MetaMask)</p>
+        <button 
+          className="connect-wallet-button"
+          onClick={connectWallet}
+        >
+          连接MetaMask
+        </button>
       )}
     </div>
   );

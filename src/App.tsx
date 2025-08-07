@@ -11,7 +11,7 @@ function App() {
   return (
     <div className="app">
       <header>
-        <h1>VSampleToken (VST) DApp</h1>
+        <h1>VST CLAIM</h1>
         <ConnectWallet />
       </header>
       
