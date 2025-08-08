@@ -1,8 +1,10 @@
 // src/components/ConnectWallet.tsx
-import { useTokenContract } from '../hooks/useTokenContract';
+import { useTokenContract } from '../hooks/TokenContractProvider';
 
 export function ConnectWallet() {
-  const { account,connectWallet  } = useTokenContract();
+  const { account,connectWallet ,claimStatus } = useTokenContract();
+  console.log("account--------"+account+"--------account")
+  console.log("claimStatus--------"+claimStatus+"--------claimStatus")
   return (
     <div className="wallet-info">
       {account ? (

@@ -1,5 +1,5 @@
 // src/hooks/useTokenContract.ts
-import { useState, useEffect } from 'react';
+import { useState, useEffect,useCallback } from 'react';
 import { ethers } from 'ethers';
 import VSampleToken from '../contracts/VSampleToken.json';
 
@@ -21,7 +21,7 @@ export function useTokenContract() {
   const [claimStatus, setClaimStatus] = useState<ClaimStatus | null>(null);
   const [contractBalance, setContractBalance] = useState<string>("0");
   const [userBalance, setUserBalance] = useState<string>("0");
-
+  const [initialized, setInitialized] = useState(false);
 
 
   const resetState = () => {
@@ -33,6 +33,7 @@ export function useTokenContract() {
     setClaimStatus(null);
     setContractBalance("0");
     setUserBalance("0");
+    setInitialized(false);
   };
 
 
@@ -64,6 +65,7 @@ export function useTokenContract() {
         // 初始化数据
         await updateBalances(contract, accounts[0]);
         await updateClaimStatus(contract, accounts[0]);
+        setInitialized(true);
 
       };
 
@@ -97,6 +99,7 @@ export function useTokenContract() {
     setContractBalance(ethers.formatEther(contractBal));
     setUserBalance(ethers.formatEther(userBal));
   };
+  
 
   const updateClaimStatus = async (contract: ethers.Contract, account: string) => {
     const status = await contract.getClaimStatus(account);
@@ -182,7 +185,7 @@ export function useTokenContract() {
       await updateBalances(contract, accounts[0]);
 
       await updateClaimStatus(contract, accounts[0]);
-      console.log('claimStatus', claimStatus);
+      setInitialized(true); 
     } catch (error) {
       console.error("连接失败:", error);
     }
@@ -200,6 +203,7 @@ export function useTokenContract() {
     withdrawTokens,
     updateClaimStatus: () => account && contract && updateClaimStatus(contract, account),
     updateBalances: () => account && contract && updateBalances(contract, account),
-    connectWallet
+    connectWallet,
+    initialized
   };
 }

@@ -1,12 +1,12 @@
 // src/components/ClaimButton.tsx
 import { useState, useEffect } from 'react';
-import { useTokenContract } from '../hooks/useTokenContract';
+import { useTokenContract } from '../hooks/TokenContractProvider';
 import { toast } from 'react-toastify';
-
 export function ClaimButton() {
-  const { claimStatus, claimTokens, updateClaimStatus } = useTokenContract();
+  const {account, claimStatus, claimTokens, updateClaimStatus } = useTokenContract();
   const [isClaiming, setIsClaiming] = useState(false);
-  
+  console.log('ClaimButton account', account);
+
   const handleClaim = async () => {
     if (!claimStatus?.canClaim) return;
     
