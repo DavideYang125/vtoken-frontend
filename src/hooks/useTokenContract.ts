@@ -1,5 +1,5 @@
 // src/hooks/useTokenContract.ts
-import { useState, useEffect,useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ethers } from 'ethers';
 import VSampleToken from '../contracts/VSampleToken.json';
 
@@ -54,29 +54,34 @@ export function useTokenContract() {
         );
         setContract(contract);
 
-        // 获取账户
-        const accounts = await provider.send("eth_requestAccounts", []);
-        setAccount(accounts[0]);
 
+        const accounts = await provider.listAccounts();
+        if (accounts.length > 0) {
+          const address = accounts[0].address;
+          setAccount(address);
+
+        
         // 检查是否是owner
         const owner = await contract.owner();
-        setIsOwner(accounts[0].toLowerCase() === owner.toLowerCase());
+        setIsOwner(address.toLowerCase() === owner.toLowerCase());
 
         // 初始化数据
-        await updateBalances(contract, accounts[0]);
-        await updateClaimStatus(contract, accounts[0]);
+        await updateBalances(contract, address);
+        await updateClaimStatus(contract, address);
+        }
         setInitialized(true);
-
       };
 
       init();
       console.log("claimStatus updated:", claimStatus); // 每次更新时触发
 
       const handleAccountsChanged = (accounts: string[]) => {
+        console.log("accounts changed:", accounts);
         if (accounts.length === 0) {
           // 用户断开了授权，清空状态
           resetState();
         } else {
+          console.log("new accounts:", accounts);
           setAccount(accounts[0]);
           if (contract && accounts[0]) {
             updateBalances(contract, accounts[0]);
@@ -91,7 +96,7 @@ export function useTokenContract() {
       window.ethereum.on('accountsChanged', handleAccountsChanged);
 
     }
-  }, [claimStatus]);
+  }, []);
 
   const updateBalances = async (contract: ethers.Contract, account: string) => {
     const contractBal = await contract.balanceOf(contractAddress);
@@ -99,7 +104,7 @@ export function useTokenContract() {
     setContractBalance(ethers.formatEther(contractBal));
     setUserBalance(ethers.formatEther(userBal));
   };
-  
+
 
   const updateClaimStatus = async (contract: ethers.Contract, account: string) => {
     const status = await contract.getClaimStatus(account);
@@ -185,7 +190,7 @@ export function useTokenContract() {
       await updateBalances(contract, accounts[0]);
 
       await updateClaimStatus(contract, accounts[0]);
-      setInitialized(true); 
+      setInitialized(true);
     } catch (error) {
       console.error("连接失败:", error);
     }

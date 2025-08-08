@@ -6,6 +6,7 @@ export function ClaimButton() {
   const {account, claimStatus, claimTokens, updateClaimStatus } = useTokenContract();
   const [isClaiming, setIsClaiming] = useState(false);
   console.log('ClaimButton account', account);
+  console.log('ClaimButton claimStatus', claimStatus);
 
   const handleClaim = async () => {
     if (!claimStatus?.canClaim) return;

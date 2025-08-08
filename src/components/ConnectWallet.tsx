@@ -2,9 +2,7 @@
 import { useTokenContract } from '../hooks/TokenContractProvider';
 
 export function ConnectWallet() {
-  const { account,connectWallet ,claimStatus } = useTokenContract();
-  console.log("account--------"+account+"--------account")
-  console.log("claimStatus--------"+claimStatus+"--------claimStatus")
+  const { account,connectWallet  } = useTokenContract();
   return (
     <div className="wallet-info">
       {account ? (
