@@ -1,7 +1,7 @@
 // src/hooks/useTokenContract.ts
 import { useState, useEffect, useCallback } from 'react';
 import { ethers } from 'ethers';
-import VSampleToken from '../contracts/VSampleToken.json';
+import VSampleToken from '../abis/VSampleToken.json';
 
 const contractAddress = import.meta.env.VITE_CONTRACT_ADDRESS;
 
