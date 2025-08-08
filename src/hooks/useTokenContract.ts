@@ -22,51 +22,74 @@ export function useTokenContract() {
   const [contractBalance, setContractBalance] = useState<string>("0");
   const [userBalance, setUserBalance] = useState<string>("0");
 
+
+
+  const resetState = () => {
+    setAccount(null);
+    setContract(null);
+    setSigner(null);
+    setProvider(null);
+    setIsOwner(false);
+    setClaimStatus(null);
+    setContractBalance("0");
+    setUserBalance("0");
+  };
+
+
   // 初始化以太坊提供者和合约
   useEffect(() => {
     if (window.ethereum) {
       const init = async () => {
         const provider = new ethers.BrowserProvider(window.ethereum);
         setProvider(provider);
-        
+
         const signer = await provider.getSigner();
         setSigner(signer);
-        
+
         const contract = new ethers.Contract(
           contractAddress,
           VSampleToken.abi,
           signer
         );
         setContract(contract);
-        
+
         // 获取账户
         const accounts = await provider.send("eth_requestAccounts", []);
         setAccount(accounts[0]);
-        
+
         // 检查是否是owner
         const owner = await contract.owner();
         setIsOwner(accounts[0].toLowerCase() === owner.toLowerCase());
-        
+
         // 初始化数据
-        updateBalances(contract, accounts[0]);
-        updateClaimStatus(contract, accounts[0]);
+        await updateBalances(contract, accounts[0]);
+        await updateClaimStatus(contract, accounts[0]);
+
       };
-      
+
       init();
-      
-      // 监听账户变化
-      window.ethereum.on('accountsChanged', (accounts: string[]) => {
-        setAccount(accounts[0]);
-        if (contract && accounts[0]) {
-          updateBalances(contract, accounts[0]);
-          updateClaimStatus(contract, accounts[0]);
-          contract.owner().then((owner: string) => {
-            setIsOwner(accounts[0].toLowerCase() === owner.toLowerCase());
-          });
+      console.log("claimStatus updated:", claimStatus); // 每次更新时触发
+
+      const handleAccountsChanged = (accounts: string[]) => {
+        if (accounts.length === 0) {
+          // 用户断开了授权，清空状态
+          resetState();
+        } else {
+          setAccount(accounts[0]);
+          if (contract && accounts[0]) {
+            updateBalances(contract, accounts[0]);
+            updateClaimStatus(contract, accounts[0]);
+            contract.owner().then((owner: string) => {
+              setIsOwner(accounts[0].toLowerCase() === owner.toLowerCase());
+            });
+          }
         }
-      });
+      };
+
+      window.ethereum.on('accountsChanged', handleAccountsChanged);
+
     }
-  }, []);
+  }, [claimStatus]);
 
   const updateBalances = async (contract: ethers.Contract, account: string) => {
     const contractBal = await contract.balanceOf(contractAddress);
@@ -77,11 +100,29 @@ export function useTokenContract() {
 
   const updateClaimStatus = async (contract: ethers.Contract, account: string) => {
     const status = await contract.getClaimStatus(account);
+
+    const newStatus = {
+      canClaim: status[0],
+      availableToday: Number(status[1]),
+      remainingTotal: Number(ethers.formatEther(status[2]))
+    };
+    if (
+      claimStatus?.canClaim === newStatus.canClaim &&
+      claimStatus?.availableToday === newStatus.availableToday &&
+      claimStatus?.remainingTotal === newStatus.remainingTotal
+    ) {
+      return; // 数据无变化，不触发更新
+    }
+    console.log("Raw status:", status);
+    // console.log('status', status);
+    // console.log('status[0]', status[0]);
+    // console.log('status[1]', status[1]);
     setClaimStatus({
       canClaim: status[0],
       availableToday: Number(status[1]),
       remainingTotal: Number(ethers.formatEther(status[2]))
     });
+
   };
 
   const claimTokens = async () => {
@@ -137,8 +178,11 @@ export function useTokenContract() {
       setAccount(accounts[0]);
 
       // 初始化数据
-      updateBalances(contract, accounts[0]);
-      updateClaimStatus(contract, accounts[0]);
+      console.log("连接成功:", accounts[0]);
+      await updateBalances(contract, accounts[0]);
+
+      await updateClaimStatus(contract, accounts[0]);
+      console.log('claimStatus', claimStatus);
     } catch (error) {
       console.error("连接失败:", error);
     }
